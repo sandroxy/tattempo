@@ -89,6 +89,12 @@
       interruption?(reason)
     }
 
+    func engineStopped(_ reason: CHHapticEngine.StoppedReason, generation: Int) {
+      // Automatic power saving keeps the player reusable. The next start wakes the engine.
+      guard reason != .idleTimeout else { return }
+      invalidate(.engineStopped(reason.rawValue), generation: generation)
+    }
+
     private func runningEngine() throws -> CHHapticEngine {
       if let engine { return engine }
       let fresh = try CHHapticEngine()
@@ -97,7 +103,7 @@
       generation += 1
       let token = generation
       fresh.stoppedHandler = { [weak self] reason in
-        Task { @MainActor in self?.invalidate(.engineStopped(reason.rawValue), generation: token) }
+        Task { @MainActor in self?.engineStopped(reason, generation: token) }
       }
       fresh.resetHandler = { [weak self] in
         Task { @MainActor in self?.invalidate(.engineReset, generation: token) }

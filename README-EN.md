@@ -73,7 +73,7 @@ player.stop(live)
 - `startLoop` repeats a pattern indefinitely with a gap of 0–10000 ms. Each cycle including its gap must last at least 20 ms. `updateLoop` replaces the next pattern and retimes the rest after the current one, preserving the minimum cycle. Use `update` for live beats. Updates require the corresponding running handle.
 - `pause` holds ownership and priority. `resume` uses software elapsed time, skips past impulses, interpolates unfinished curves and preserves pending silence. Resuming can add a submission without adding a cycle. Stopped, replaced or deactivated handles cannot restart playback.
 - `maxLatenessMs` tracks the greatest delay from target to actual submission, including resumption, excluding the initial startup.
-- Call `setActive(false)` when leaving the foreground and `setActive(true)` on return. Old work stays stopped. Call `close()` when disposing of the owner. iOS records engine interruptions and recreates the engine on a fresh request.
+- Call `setActive(false)` when leaving the foreground and `setActive(true)` on return. Old work stays stopped. Call `close()` when disposing of the owner. iOS records engine interruptions and recreates the engine on a fresh request. Paused playback survives automatic engine idle shutdown. Waking the engine may add latency.
 - Invalid arguments and rejected requests throw. Inspect the handle’s `status` and `failure` for native errors, including initial submission or cancellation failure. Timeline end means the software timer elapsed. `submissions` counts native calls that returned successfully. The last target and actual submission times are relative to the first submission. None of these measure physical feedback.
 
 ### Platform behavior

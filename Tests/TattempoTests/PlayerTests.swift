@@ -2,6 +2,10 @@ import XCTest
 
 @testable import Tattempo
 
+#if os(iOS)
+  import CoreHaptics
+#endif
+
 @MainActor private final class Clock: HapticDriver {
   var available = true
   var interruption: ((HapticPlayer.Interruption) -> Void)?
@@ -107,8 +111,8 @@ final class PlayerTests: XCTestCase {
     let q = try player.play(tap)
     stale?()
     XCTAssertTrue(player.current === q)
-    clock.interruption?(.engineStopped(3))
-    XCTAssertEqual(q.interruption, .engineStopped(3))
+    clock.interruption?(.engineStopped(2))
+    XCTAssertEqual(q.interruption, .engineStopped(2))
     XCTAssertNil(player.current)
   }
   @MainActor func testFailureAndInvalidRequests() async throws {
@@ -137,6 +141,32 @@ final class PlayerTests: XCTestCase {
     XCTAssertNil(clock.tick)
   }
   #if os(iOS)
+    @MainActor func testEngineIdlePreservesPauseAndStaleStopsCannotInterrupt() async throws {
+      let clock = Clock()
+      let player = HapticPlayer(driver: clock)
+      let driver = CoreHapticsDriver()
+      driver.interruption = clock.interruption
+      let p = try player.startRhythm(.init(intervalMs: 100, intensity: 1, sharpness: 0.5))
+      clock.advance(40)
+      player.pause(p)
+      clock.advance(150_000)
+      driver.engineStopped(.idleTimeout, generation: 0)
+      XCTAssertEqual(p.status, .paused)
+      player.resume(p)
+      clock.advance(59)
+      XCTAssertEqual(p.submissions, 1)
+      clock.advance(1)
+      XCTAssertEqual(p.submissions, 2)
+      driver.engineStopped(.applicationSuspended, generation: 0)
+      XCTAssertEqual(p.status, .interrupted)
+      XCTAssertEqual(
+        p.interruption, .engineStopped(CHHapticEngine.StoppedReason.applicationSuspended.rawValue))
+      let next = try player.play(tap)
+      driver.engineStopped(.applicationSuspended, generation: 0)
+      XCTAssertTrue(player.current === next)
+      player.close()
+    }
+
     @MainActor func testNativeConversionAndUnavailableHardware() async throws {
       for value in Preset.allCases {
         let native = try value.pattern.coreHapticsPattern()
