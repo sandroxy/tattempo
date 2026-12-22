@@ -1,0 +1,20 @@
+plugins {
+    id 'com.android.library' version '8.12.3'
+}
+
+group = 'io.github.sandroxy'
+version = new groovy.json.JsonSlurper().parse(rootProject.file('../../plugin.json')).version
+
+android {
+    namespace 'com.sandrox.tattempo'
+    compileSdk 36
+    defaultConfig { minSdk 26 }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}

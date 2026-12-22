@@ -1,0 +1,10 @@
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+.idea/
+.gradle/
+build/
+local.properties
+*.iml
