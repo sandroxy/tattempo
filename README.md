@@ -20,3 +20,37 @@ Tattempo 是面向 Android 和 iOS 的原生触觉库。用时间、强度和锐
 ## 检查
 
 仓库根目录执行 `gradle -p native/android :tattempo:testDebugUnitTest :tattempo:assembleDebug` 和 `swift test`。Swift 主机测试只覆盖与 iOS 硬件无关的逻辑。
+
+## 播放
+
+在主线程持有一个前台播放器。Android 初始化时传入 Context，iOS 使用主执行器。通过 Android 的 `capabilities()` 或 iOS 的 `available` 查询支持情况。宿主决定是否启用触觉，并在不可用时保留其他反馈。
+
+```java
+HapticPlayer player = new HapticPlayer(context);
+HapticPlayer.Playback tap = player.play(Preset.ECHO.pattern);
+HapticPlayer.Playback live = player.startRhythm(
+    new HapticPlayer.Rhythm(320, 0.7, 0.5), HapticPlayer.Priority.NORMAL);
+// 后续交互回调
+player.update(live, new HapticPlayer.Rhythm(160, 0.9, 0.7));
+player.stop(live);
+```
+
+```swift
+let player = HapticPlayer()
+let tap = try player.play(Preset.echo.pattern)
+let live = try player.startRhythm(.init(intervalMs: 320, intensity: 0.7, sharpness: 0.5))
+// 后续交互回调
+try player.update(live, rhythm: .init(intervalMs: 160, intensity: 0.9, sharpness: 0.7))
+player.stop(live)
+```
+
+- 同一播放器有一个通道。单次效果和实时节奏是两种可选用法。后来的同级或更高优先级请求取代旧请求，普通请求遇到重要请求会报忙。旧句柄不能停止新播放。多个独立实例不协调系统马达的占用。
+- `play` 总次数为 1～100，轮间留白为 0～10000 ms。`startRhythm` 立即发出首个脉冲，起振间隔 60～3000 ms，持续到停止、抢占或中断。更新相对于上次提交调整下一拍，不重新播放首拍。主线程繁忙时可能推迟，恢复后不集中补发。
+- 离开前台时调用 `setActive(false)`，恢复时调用 `setActive(true)`。旧播放不会重启。持有者销毁时调用 `close()`。系统中断时 iOS 记录原因，在新请求时重建引擎。
+- 非法参数和请求拒绝会抛错。播放过程中检查句柄的 `status` 和 `failure`，包括首次提交失败和取消失败。系统调用异常保留原始错误。时间轴结束只表示软件计时完成。`submissions` 记录成功返回的系统调用次数，最后一次目标和实际提交时间以首次提交为零点，均不代表物理振动。
+
+### 平台表现
+
+Android 优先对满足设备限制、从 0 ms 开始且首尾强度为零的单个持续事件使用系统包络。纯脉冲序列在所有原语支持且时长合适时按锐度选择 tick 或 click。其他情况按曲线分段采样振幅（最长 10 ms 的变化步长），忽略锐度。没有振幅控制时只保留开关节奏，相邻非零段可能连成一次振动。通过句柄的 `route()` 识别实际提交方式。Android 未提供可依赖的物理完成回执。
+
+iOS 使用仅触觉的 Core Haptics 引擎。通过 `coreHapticsPattern()` 可单独检查转换结果。模拟器可验证编排和能力拒绝，实际振动需支持该能力的真机。两端均需在目标设备上验证效果辨识度、持续舒适度及系统设置影响。
