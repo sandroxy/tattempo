@@ -35,9 +35,15 @@ let identical = try plan.sameCommands(as: player.plan(softer))
 
 Use the player's `plan` to inspect the route and known `losses` before playback. It never starts the actuator and throws on unsupported hardware. When two plans generate the same commands on the same device, consider alternatives with different timing. Different commands cannot establish human distinguishability.
 
+## Effect documents
+
+`PatternJSON.encode(pattern)` returns a string. `PatternJSON.decode(text)` validates and rebuilds the timeline. Use `try` in Swift. Documents contain only the effect. Playback state, device selection and priority belong to the host. Both platforms use the same [example](Tests/TattempoTests/Fixtures/pattern.json).
+
+Use at most 128 KiB of UTF-8, unique keys and no extra fields. The root contains numeric `version` (currently 1) and an `events` array. Each event has `startMs` and `sharpness`. Pulses add `widthMs` and `intensity`. Continuous events add `points`, each an array of `[relativeMs, intensity]` or `[relativeMs, intensity, sharpness]`. Key order and numeric formatting can vary.
+
 ## Checks
 
-Run `gradle -p native/android :tattempo:testDebugUnitTest :tattempo:assembleDebug` and `swift test` from the repository root. Swift host tests cover platform-independent logic only.
+Run `gradle -p native/android :tattempo:testDebugUnitTest :tattempo:assembleDebug` and `swift test` from the repository root. Swift host tests cover platform-independent logic only. To exercise the Android system JSON APIs with a single emulator connected, run `gradle -p native/android :tattempo:connectedDebugAndroidTest`.
 
 ## Playback
 

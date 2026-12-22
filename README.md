@@ -35,9 +35,15 @@ let identical = try plan.sameCommands(as: player.plan(softer))
 
 在同一设备上使用播放器的 `plan` 检查输出方式和已知的表达损失（`losses`），不会启动马达。设备不支持时抛错。两个计划生成的指令相同，可以据此改用时间特征不同的候选。指令不同也不能证明人能区分。
 
+## 效果文档
+
+`PatternJSON.encode(pattern)` 返回字符串，`PatternJSON.decode(text)` 校验并重建编排。Swift 调用时使用 `try`。文档只记录效果，播放器状态、设备和优先级由宿主控制。两端共用这份[完整示例](Tests/TattempoTests/Fixtures/pattern.json)。
+
+UTF-8 文档最多 128 KiB。根对象包含数字 `version`（当前为 1）和 `events` 数组。键名必须唯一，不添加未知字段。每个事件必须有 `startMs` 和 `sharpness`，脉冲另有 `widthMs` 和 `intensity`，持续事件另有 `points`。每个点为 `[相对毫秒, 强度]` 或 `[相对毫秒, 强度, 锐度]`。不要依赖 JSON 键的顺序或数字的书写形式。
+
 ## 检查
 
-仓库根目录执行 `gradle -p native/android :tattempo:testDebugUnitTest :tattempo:assembleDebug` 和 `swift test`。Swift 主机测试只覆盖与 iOS 硬件无关的逻辑。
+仓库根目录执行 `gradle -p native/android :tattempo:testDebugUnitTest :tattempo:assembleDebug` 和 `swift test`。Swift 主机测试只覆盖与 iOS 硬件无关的逻辑。 Android 文档测试使用系统 JSON 接口，连接一台模拟器后执行 `gradle -p native/android :tattempo:connectedDebugAndroidTest`。
 
 ## 播放
 
