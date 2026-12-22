@@ -19,7 +19,7 @@ final class DocumentTests: XCTestCase {
   }
   func testMalformedDocuments() throws {
     let bad = try read("invalid-patterns.jsonl").split(separator: "\n")
-    XCTAssertEqual(bad.count, 14)
+    XCTAssertEqual(bad.count, 19)
     for input in bad { XCTAssertThrowsError(try PatternJSON.decode(String(input)), "\(input)") }
     XCTAssertThrowsError(try PatternJSON.decode(String(repeating: " ", count: 131073)))
   }

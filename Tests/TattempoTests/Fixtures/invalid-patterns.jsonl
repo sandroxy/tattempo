@@ -12,3 +12,8 @@
 {"version":1,"events":[{"startMs":0,"sharpness":0,"points":[[0,0],[2,0]]}]}
 {"version":1,"events":[{"startMs":0,"sharpness":0,"points":[[0,0],[2,1]]},{"startMs":1,"widthMs":2,"sharpness":0,"intensity":1}]}
 {"version":1,"events":[{"startMs":0,"widthMs":2,"sharpness":0,"intensity":1}]}[]
+{"version":1,"version":1,"events":[{"startMs":0,"widthMs":2,"sharpness":0,"intensity":1}]}
+{"version":1,"events":[{"startMs":0,"sharpness":0,"widthMs":2,"intensity":1,"intensity":0.2}]}
+{"version":1,"events":[{"startMs":0,"sharpness":0,"points":[[0,0],[2,1]],"po\u0069nts":[[0,0],[5,1]]}]}
+{"version":1,"events":[{"startMs":0,"widthMs":2,"sharpness":0,"intensity":1}, ]}
+{"version":1,"events":[{"startMs":0,"widthMs":2,"sharpness":0,"intensity":1}], }

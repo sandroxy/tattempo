@@ -13,9 +13,11 @@ public enum PatternJSON {
     else { throw Invalid.document }
     guard try integer(root["version"]) == version else { throw Invalid.version }
     guard events.count <= HapticPattern.maxEvents else { throw HapticPattern.Invalid.eventCount }
-    return try HapticPattern(
+    var fieldCount = root.count
+    let pattern = try HapticPattern(
       events.map { item in
         guard let event = item as? [String: Any] else { throw Invalid.event }
+        fieldCount += event.count
         let start = try integer(event["startMs"])
         let sharpness = try number(event["sharpness"])
         if let points = event["points"] as? [Any] {
@@ -39,6 +41,27 @@ public enum PatternJSON {
           start, intensity: number(event["intensity"]), sharpness: sharpness,
           widthMs: integer(event["widthMs"]))
       })
+    try validateSeparators(text, fieldCount: fieldCount)
+    return pattern
+  }
+
+  // Foundation collapses duplicate fields and accepts trailing commas. After schema validation
+  // only known field names can be strings, so every literal colon must name one retained field.
+  private static func validateSeparators(_ text: String, fieldCount: Int) throws {
+    var separators = 0
+    var afterComma = false
+    for byte in text.utf8 {
+      switch byte {
+      case 9, 10, 13, 32: continue
+      case UInt8(ascii: ":"): separators += 1
+      case UInt8(ascii: "]"), UInt8(ascii: "}"):
+        if afterComma { throw Invalid.document }
+      case 0: throw Invalid.document
+      default: break
+      }
+      afterComma = byte == UInt8(ascii: ",")
+    }
+    guard separators == fieldCount else { throw Invalid.document }
   }
   private static func number(_ input: Any?) throws -> Double {
     guard let value = input as? NSNumber, CFGetTypeID(value) != CFBooleanGetTypeID(),

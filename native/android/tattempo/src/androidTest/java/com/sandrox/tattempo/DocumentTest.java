@@ -41,7 +41,7 @@ public final class DocumentTest {
                 count++;
                 assertThrows(element, IllegalArgumentException.class, () -> PatternJSON.decode(element));
             }
-            assertEquals(14, count);
+            assertEquals(19, count);
             assertThrows(
                 IllegalArgumentException.class, () -> PatternJSON.decode(new String(new char[131073])));
         }
