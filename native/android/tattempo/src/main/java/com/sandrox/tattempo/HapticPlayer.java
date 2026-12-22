@@ -149,7 +149,12 @@ public final class HapticPlayer implements AutoCloseable {
         owner.pattern = rhythm.pulse;
         if (owner.spacing != rhythm.intervalMs) {
             owner.spacing = rhythm.intervalMs;
-            arm(owner);
+            try {
+                arm(owner);
+            } catch (RuntimeException error) {
+                owner.failure = error;
+                finish(Status.FAILED, true);
+            }
         }
     }
     private void send(Playback p, long target) {

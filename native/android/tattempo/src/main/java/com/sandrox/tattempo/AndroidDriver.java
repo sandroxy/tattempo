@@ -1,10 +1,12 @@
 package com.sandrox.tattempo;
 
 import android.content.Context;
+import android.media.AudioAttributes;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
@@ -60,8 +62,28 @@ final class AndroidDriver implements HapticPlayer.Driver {
             RenderPlan.Wave wave = new RenderPlan.Wave(pattern, device.amplitude);
             effect = VibrationEffect.createWaveform(wave.timings(), wave.amplitudes(), -1);
         }
-        vibrator.vibrate(effect);
+        // Keep foreground feedback in one usage category across every rendering path.
+        if (Build.VERSION.SDK_INT >= 33)
+            Api33.vibrate(vibrator, effect);
+        else
+            vibrateLegacy(effect);
         return route;
+    }
+
+    @SuppressWarnings("deprecation")
+    private void vibrateLegacy(VibrationEffect effect) {
+        vibrator.vibrate(effect,
+            new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build());
+    }
+
+    @RequiresApi(33)
+    private static final class Api33 {
+        static void vibrate(Vibrator vibrator, VibrationEffect effect) {
+            vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH));
+        }
     }
 
     @RequiresApi(31)

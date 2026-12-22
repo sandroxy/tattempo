@@ -14,7 +14,7 @@ public class PlayerTest {
         long time, due;
         int stops;
         Runnable tick;
-        RuntimeException error, stopError;
+        RuntimeException error, stopError, scheduleError;
         boolean available = true;
         HapticPattern pattern;
         public void checkThread() {}
@@ -36,6 +36,8 @@ public class PlayerTest {
             return time;
         }
         public void schedule(long at, Runnable job) {
+            if (scheduleError != null)
+                throw scheduleError;
             tick = job;
             due = at;
         }
@@ -121,6 +123,21 @@ public class PlayerTest {
         assertNull(p.lastSubmittedMs());
         assertEquals(Status.FAILED, p.status());
         assertNull(clock.tick);
+    }
+
+    @Test
+    public void lostScheduleCannotLeaveAnOrphanedRhythm() {
+        Playback p = player.startRhythm(new Rhythm(230, .5, 1), NORMAL);
+        Runnable stale = clock.tick;
+        clock.scheduleError = new IllegalStateException("exiting");
+        player.update(p, new Rhythm(160, .8, .4));
+        assertSame(clock.scheduleError, p.failure());
+        assertEquals(Status.FAILED, p.status());
+        assertNull(player.current());
+        assertNull(clock.tick);
+        stale.run();
+        assertEquals(1, p.submissions());
+        assertEquals(1, clock.stops);
     }
 
     @Test

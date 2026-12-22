@@ -50,6 +50,6 @@ player.stop(live)
 
 ### Platform behavior
 
-Android uses a system envelope for a single continuous event starting at time zero with zero intensity at both ends when device limits allow. Pulse-only sequences use tick or click by sharpness if all primitives fit. Otherwise the player samples changing intensity segments at steps of at most 10 ms and drops sharpness. Devices without amplitude control preserve only on/off timing. Adjacent positive segments can merge. Read the handle’s `route()` to see which path was submitted. Android supplies no reliable physical completion receipt.
+Android classifies foreground requests as touch feedback (sonification below API 33) so system settings apply consistently. Android uses a system envelope for a single continuous event starting at time zero with zero intensity at both ends when device limits allow. Pulse-only sequences use tick or click by sharpness if all primitives fit. Otherwise the player samples changing intensity segments at steps of at most 10 ms and drops sharpness. Devices without amplitude control preserve only on/off timing. Adjacent positive segments can merge. Read the handle’s `route()` to see which path was submitted. Android supplies no reliable physical completion receipt.
 
 iOS uses a haptics-only Core Haptics engine. Inspect converted patterns independently with `coreHapticsPattern()`. Simulator can check composition and unsupported behavior. Verify perceptibility, comfort over time and the impact of system settings on real devices for both platforms.
