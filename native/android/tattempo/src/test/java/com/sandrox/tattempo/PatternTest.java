@@ -26,7 +26,7 @@ public class PatternTest {
         reject("eventCount", () -> new HapticPattern());
         reject("pointCount", () -> continuous(0, 1, new Point(0, 1)));
         reject("curveOrigin", () -> continuous(0, 1, new Point(1, 1), new Point(50, 1)));
-        reject("pointSpacing", () -> continuous(0, 1, new Point(0, 1), new Point(19, 1)));
+        reject("pointSpacing", () -> continuous(0, 1, new Point(0, 1), new Point(0, 1)));
         reject("overlap", () -> new HapticPattern(pulse(0, 1, 1), pulse(19, 1, 1)));
         reject("startMs", () -> pulse(Integer.MAX_VALUE, 1, 1));
         reject("durationMs", () -> pulse(29981, 1, 1));

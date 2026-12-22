@@ -9,34 +9,52 @@
   extension HapticPattern {
     /// Build a fresh native pattern without starting an engine.
     public func coreHapticsPattern() throws -> CHHapticPattern {
+      try HapticPlan(self).nativePattern()
+    }
+  }
+
+  extension HapticPlan {
+    func nativePattern() throws -> CHHapticPattern {
       var native = [CHHapticEvent]()
       var curves = [CHHapticParameterCurve]()
-      var needsUnity = false
-      for event in events {
-        let onset = Double(event.startMs) / 1000
+      var resetIntensity = false
+      var resetSharpness = false
+      for command in commands {
+        let onset = Double(command.startMs) / 1000
+        let first = command.knots[0]
+        let last = command.knots[command.knots.count - 1]
         let parameters = [
           CHHapticEventParameter(
-            parameterID: .hapticIntensity,
-            value: event.isPulse ? Float(event.points[0].intensity) : 1),
-          CHHapticEventParameter(parameterID: .hapticSharpness, value: Float(event.sharpness)),
+            parameterID: .hapticIntensity, value: command.pulse ? first.intensity : 1),
+          CHHapticEventParameter(parameterID: .hapticSharpness, value: first.sharpness),
         ]
-        native.append(
-          CHHapticEvent(
-            eventType: event.isPulse ? .hapticTransient : .hapticContinuous, parameters: parameters,
-            relativeTime: onset, duration: Double(event.durationMs) / 1000))
-        // Intensity control is multiplicative and holds its final value for later events.
-        if !event.isPulse || needsUnity {
-          let points: [CHHapticParameterCurve.ControlPoint] =
-            event.isPulse
-            ? [.init(relativeTime: 0, value: 1), .init(relativeTime: 0.001, value: 1)]
-            : event.points.map {
-              .init(relativeTime: Double($0.timeMs) / 1000, value: Float($0.intensity))
-            }
-          curves.append(
-            CHHapticParameterCurve(
-              parameterID: .hapticIntensityControl, controlPoints: points, relativeTime: onset))
-          needsUnity = !event.isPulse && event.points.last?.intensity != 1
+        if command.pulse {
+          native.append(
+            CHHapticEvent(eventType: .hapticTransient, parameters: parameters, relativeTime: onset))
+        } else {
+          native.append(
+            CHHapticEvent(
+              eventType: .hapticContinuous, parameters: parameters,
+              relativeTime: onset, duration: Double(last.ms) / 1000))
         }
+        // Controls persist across event boundaries. Reset a prior offset at the next onset.
+        func curve(_ id: CHHapticDynamicParameter.ID, _ value: (Knot) -> Float) {
+          let points = command.knots.map {
+            CHHapticParameterCurve.ControlPoint(
+              relativeTime: Double($0.ms) / 1000, value: value($0))
+          }
+          curves.append(
+            CHHapticParameterCurve(parameterID: id, controlPoints: points, relativeTime: onset))
+        }
+        if !command.pulse || resetIntensity {
+          curve(.hapticIntensityControl) { command.pulse ? 1 : $0.intensity }
+        }
+        let changes = command.knots.contains { $0.sharpness != first.sharpness }
+        if changes || resetSharpness {
+          curve(.hapticSharpnessControl) { $0.sharpness - first.sharpness }
+        }
+        resetIntensity = !command.pulse && last.intensity != 1
+        resetSharpness = last.sharpness != first.sharpness
       }
       return try CHHapticPattern(events: native, parameterCurves: curves)
     }

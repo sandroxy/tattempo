@@ -11,8 +11,6 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
 import androidx.annotation.RequiresApi;
-import com.sandrox.tattempo.HapticPattern.Event;
-import com.sandrox.tattempo.HapticPattern.Point;
 import com.sandrox.tattempo.HapticPlayer.Route;
 
 final class AndroidDriver implements HapticPlayer.Driver {
@@ -52,14 +50,15 @@ final class AndroidDriver implements HapticPlayer.Driver {
     }
 
     public Route submit(HapticPattern pattern) {
-        Route route = RenderPlan.select(pattern, device);
+        HapticPlan plan = new HapticPlan(pattern, device);
+        Route route = plan.route;
         VibrationEffect effect;
         if (route == Route.ENVELOPE && Build.VERSION.SDK_INT >= 36)
-            effect = Api36.envelope(pattern.events.get(0));
+            effect = Api36.envelope(plan.envelope);
         else if (route == Route.PRIMITIVES && Build.VERSION.SDK_INT >= 31)
-            effect = Api31.compose(pattern, device);
+            effect = Api31.compose(plan);
         else {
-            RenderPlan.Wave wave = new RenderPlan.Wave(pattern, device.amplitude);
+            RenderPlan.Wave wave = plan.wave;
             effect = VibrationEffect.createWaveform(wave.timings(), wave.amplitudes(), -1);
         }
         // Keep foreground feedback in one usage category across every rendering path.
@@ -96,14 +95,12 @@ final class AndroidDriver implements HapticPlayer.Driver {
             return vibrator.getPrimitiveDurations(
                 VibrationEffect.Composition.PRIMITIVE_CLICK, VibrationEffect.Composition.PRIMITIVE_TICK);
         }
-        static VibrationEffect compose(HapticPattern pattern, Capabilities device) {
+        static VibrationEffect compose(HapticPlan plan) {
             VibrationEffect.Composition composition = VibrationEffect.startComposition();
-            int end = 0;
-            for (Event event : pattern.events) {
-                int id = event.sharpness >= .5 ? VibrationEffect.Composition.PRIMITIVE_TICK
-                                               : VibrationEffect.Composition.PRIMITIVE_CLICK;
-                composition.addPrimitive(id, (float) event.points.get(0).intensity, event.startMs - end);
-                end = event.startMs + RenderPlan.primitiveDuration(event, device);
+            for (HapticPlan.Primitive command : plan.primitives) {
+                int id = command.tick ? VibrationEffect.Composition.PRIMITIVE_TICK
+                                      : VibrationEffect.Composition.PRIMITIVE_CLICK;
+                composition.addPrimitive(id, command.scale, command.delay);
             }
             return composition.compose();
         }
@@ -118,15 +115,12 @@ final class AndroidDriver implements HapticPlayer.Driver {
                 info.getMinControlPointDurationMillis(), info.getMaxControlPointDurationMillis(),
                 info.getMaxDurationMillis());
         }
-        static VibrationEffect envelope(Event event) {
+        static VibrationEffect envelope(RenderPlan.Envelope envelope) {
             VibrationEffect.BasicEnvelopeBuilder builder =
-                new VibrationEffect.BasicEnvelopeBuilder().setInitialSharpness((float) event.sharpness);
-            int at = 0;
-            for (int i = 1; i < event.points.size(); i++) {
-                Point point = event.points.get(i);
+                new VibrationEffect.BasicEnvelopeBuilder().setInitialSharpness(envelope.sharpness[0]);
+            for (int i = 0; i < envelope.size; i++) {
                 builder.addControlPoint(
-                    (float) point.intensity, (float) event.sharpness, point.timeMs - at);
-                at = point.timeMs;
+                    envelope.intensities[i], envelope.sharpness[i + 1], envelope.steps[i]);
             }
             return builder.build();
         }

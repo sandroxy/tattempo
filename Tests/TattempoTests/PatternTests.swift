@@ -23,7 +23,7 @@ final class PatternTests: XCTestCase {
     reject(
       .curveOrigin, try Event.continuous(0, sharpness: 1, points: [Point(1, 1), Point(50, 1)]))
     reject(
-      .pointSpacing, try Event.continuous(0, sharpness: 1, points: [Point(0, 1), Point(19, 1)]))
+      .pointSpacing, try Event.continuous(0, sharpness: 1, points: [Point(0, 1), Point(0, 1)]))
     reject(
       .overlap,
       try HapticPattern([

@@ -67,6 +67,12 @@ protocol HapticDriver: AnyObject {
   public private(set) var current: Playback?
   public var available: Bool { driver.available }
 
+  /// Check hardware availability and inspect commands without starting an engine.
+  public func plan(_ pattern: HapticPattern) throws -> HapticPlan {
+    guard available else { throw Rejection.unsupported }
+    return HapticPlan(pattern)
+  }
+
   init(driver: HapticDriver) {
     self.driver = driver
     driver.interruption = { [weak self] reason in

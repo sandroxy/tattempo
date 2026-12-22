@@ -13,9 +13,27 @@ Tattempo 是面向 Android 和 iOS 的原生触觉库。用时间、强度和锐
 
 `HapticPattern` 包含 1～32 个按开始时间排序、互不重叠的事件。时间单位为整数毫秒，范围 0～30000，包含开始前的留白。强度和锐度是 0～1 的有限数值。锐度从柔和到清脆，不代表频率。
 
-- `pulse` 是一个瞬时触感，强度必须大于零。时间轴为它预留 20 ms，物理时长取决于设备。
-- `continuous` 使用 2～16 个相对事件起点的控制点，首点为 0 ms，点间至少 20 ms。强度线性插值，末点决定时长，至少一点强度大于零。
+- `pulse` 强度必须大于零。`widthMs` 默认为 20 ms，决定时间轴占位和 Android 波形的通电时间。原生瞬时事件的物理时长由设备决定。需要可控的持续时间时请用 `continuous`。
+- `continuous` 使用 2～16 个相对事件起点的控制点，首点为 0 ms，点间至少 1 ms。每个点的强度和锐度线性插值，未指定锐度的点采用事件默认值。末点决定时长，至少一点强度大于零。毫秒精度描述输入，输出精度取决于系统和硬件。
+- `pulseTrain` 以固定起振间隔生成一组脉冲，宽度必须小于间隔，保留拍间留白。整个序列只提交一次。
+- `scaled` 接受正数倍速和强度倍率。各绝对时刻除以倍速，四舍五入到毫秒。若时刻重合导致零时长或控制点重复，则抛错。强度乘以倍率，上限为 1。
 - `Preset` 提供单击、双击、心跳、渐强、渐弱、起伏、加速和回声。可读取每个预设的 `pattern` 作为编排起点。
+
+```java
+HapticPattern train = HapticPattern.pulseTrain(8, 40, 12, 0.8, 0.5);
+HapticPattern softer = train.scaled(1.0, 0.6);
+HapticPlan plan = player.plan(train);
+boolean identical = plan.sameCommandsAs(player.plan(softer));
+```
+
+```swift
+let train = try HapticPattern.pulseTrain(count: 8, intervalMs: 40, widthMs: 12, intensity: 0.8, sharpness: 0.5)
+let softer = try train.scaled(gain: 0.6)
+let plan = try player.plan(train)
+let identical = try plan.sameCommands(as: player.plan(softer))
+```
+
+在同一设备上使用播放器的 `plan` 检查输出方式和已知的表达损失（`losses`），不会启动马达。设备不支持时抛错。两个计划生成的指令相同，可以据此改用时间特征不同的候选。指令不同也不能证明人能区分。
 
 ## 检查
 
@@ -51,6 +69,6 @@ player.stop(live)
 
 ### 平台表现
 
-Android 将前台反馈声明为触摸用途（API 33 以下使用辅助提示音用途），遵循系统对该用途的设置。Android 优先对满足设备限制、从 0 ms 开始且首尾强度为零的单个持续事件使用系统包络。纯脉冲序列在所有原语支持且时长合适时按锐度选择 tick 或 click。其他情况按曲线分段采样振幅（最长 10 ms 的变化步长），忽略锐度。没有振幅控制时只保留开关节奏，相邻非零段可能连成一次振动。通过句柄的 `route()` 识别实际提交方式。Android 未提供可依赖的物理完成回执。
+Android 将前台反馈声明为触摸用途（API 33 以下使用辅助提示音用途），遵循系统对该用途的设置。Android 对首尾强度为零且满足设备限制的持续事件序列优先使用系统包络。可拆分过长的线性段，也会计入留白和设备控制点上限。纯脉冲序列在所有原语支持且时长合适时按锐度选择 tick 或 click。其他情况按曲线分段采样振幅（最长 10 ms 的变化步长），忽略锐度。没有振幅控制时只保留开关节奏，相邻非零段可能连成一次振动。通过句柄的 `route()` 识别实际提交方式。Android 未提供可依赖的物理完成回执。
 
 iOS 使用仅触觉的 Core Haptics 引擎。通过 `coreHapticsPattern()` 可单独检查转换结果。模拟器可验证编排和能力拒绝，实际振动需支持该能力的真机。两端均需在目标设备上验证效果辨识度、持续舒适度及系统设置影响。

@@ -100,6 +100,10 @@ public final class HapticPlayer implements AutoCloseable {
         driver.checkThread();
         return driver.capabilities();
     }
+    /** Resolve device-specific commands without touching the actuator. */
+    public HapticPlan plan(HapticPattern pattern) {
+        return new HapticPlan(pattern, capabilities());
+    }
     public Playback current() {
         driver.checkThread();
         return current;

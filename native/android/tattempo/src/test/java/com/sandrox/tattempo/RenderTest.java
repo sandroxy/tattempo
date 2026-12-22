@@ -1,13 +1,15 @@
 package com.sandrox.tattempo;
 import static com.sandrox.tattempo.HapticPattern.Event.*;
 import static com.sandrox.tattempo.HapticPlayer.Route.*;
-import static com.sandrox.tattempo.RenderPlan.select;
 import static org.junit.Assert.*;
 
 import com.sandrox.tattempo.HapticPattern.Point;
 import org.junit.Test;
 
 public class RenderTest {
+    private static HapticPlayer.Route select(HapticPattern p, Capabilities c) {
+        return new HapticPlan(p, c).route;
+    }
     @Test
     public void routeByActualSupport() {
         Capabilities all =
@@ -16,7 +18,7 @@ public class RenderTest {
         assertEquals(PRIMITIVES, select(Preset.HEARTBEAT.pattern, all));
         assertEquals(AMPLITUDE, select(Preset.ECHO.pattern, all));
         Capabilities partial =
-            new Capabilities(true, true, 24, null, new Capabilities.EnvelopeLimits(16, 20, 200, 2000));
+            new Capabilities(true, true, 24, null, new Capabilities.EnvelopeLimits(3, 20, 200, 2000));
         assertEquals(AMPLITUDE, select(Preset.SWELL.pattern, partial));
         assertEquals(AMPLITUDE, select(Preset.DOUBLE_TAP.pattern, partial));
         assertEquals(AMPLITUDE, select(Preset.HEARTBEAT.pattern, partial));

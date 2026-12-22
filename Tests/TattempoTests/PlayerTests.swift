@@ -140,7 +140,9 @@ final class PlayerTests: XCTestCase {
     @MainActor func testNativeConversionAndUnavailableHardware() async throws {
       for value in Preset.allCases {
         let native = try value.pattern.coreHapticsPattern()
-        XCTAssertEqual(native.duration, Double(value.pattern.durationMs) / 1000, accuracy: 0.001)
+        let last = try XCTUnwrap(value.pattern.events.last)
+        let end = last.isPulse ? last.startMs : last.endMs
+        XCTAssertEqual(native.duration, Double(end) / 1000, accuracy: 0.001)
       }
       let player = HapticPlayer()
       if !player.available {
