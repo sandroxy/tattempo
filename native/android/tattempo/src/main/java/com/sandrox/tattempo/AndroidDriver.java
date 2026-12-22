@@ -17,6 +17,10 @@ final class AndroidDriver implements HapticPlayer.Driver {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Vibrator vibrator;
     private final Capabilities device;
+    // One immutable recipe per channel keeps steady playback allocation bounded.
+    private HapticPattern prepared;
+    private VibrationEffect preparedEffect;
+    private Route preparedRoute;
     AndroidDriver(Context context) {
         checkThread();
         vibrator = Build.VERSION.SDK_INT >= 31 ? Api31.vibrator(context)
@@ -49,7 +53,7 @@ final class AndroidDriver implements HapticPlayer.Driver {
         vibrator.cancel();
     }
 
-    public Route submit(HapticPattern pattern) {
+    private void prepare(HapticPattern pattern) {
         HapticPlan plan = new HapticPlan(pattern, device);
         Route route = plan.route;
         VibrationEffect effect;
@@ -61,12 +65,20 @@ final class AndroidDriver implements HapticPlayer.Driver {
             RenderPlan.Wave wave = plan.wave;
             effect = VibrationEffect.createWaveform(wave.timings(), wave.amplitudes(), -1);
         }
+        preparedEffect = effect;
+        preparedRoute = route;
+        prepared = pattern;
+    }
+    public Route submit(HapticPattern pattern) {
+        if (prepared != pattern)
+            prepare(pattern);
+        VibrationEffect effect = preparedEffect;
         // Keep foreground feedback in one usage category across every rendering path.
         if (Build.VERSION.SDK_INT >= 33)
             Api33.vibrate(vibrator, effect);
         else
             vibrateLegacy(effect);
-        return route;
+        return preparedRoute;
     }
 
     @SuppressWarnings("deprecation")

@@ -121,7 +121,7 @@ final class PlayerTests: XCTestCase {
     clock.available = true
     let old = try player.play(tap)
     XCTAssertThrowsError(try player.play(tap, count: 0))
-    XCTAssertThrowsError(try Rhythm(intervalMs: 59, intensity: 1, sharpness: 1))
+    XCTAssertThrowsError(try Rhythm(intervalMs: 19, intensity: 1, sharpness: 1))
     XCTAssertThrowsError(try Rhythm(intervalMs: 3001, intensity: 1, sharpness: 1))
     XCTAssertThrowsError(
       try player.update(old, rhythm: Rhythm(intervalMs: 60, intensity: 1, sharpness: 1)))
@@ -153,4 +153,103 @@ final class PlayerTests: XCTestCase {
       player.close()
     }
   #endif
+}
+
+extension PlayerTests {
+  @MainActor func testLoopUpdatesOnlyTheNextCycleAndHonorsPriority() async throws {
+    let clock = Clock()
+    let player = HapticPlayer(driver: clock)
+    let p = try player.startLoop(Preset.swell.pattern, gapMs: 50, priority: .important)
+    try player.updateLoop(p, pattern: Preset.echo.pattern, gapMs: 20)
+    XCTAssertEqual(clock.pattern, Preset.swell.pattern)
+    XCTAssertEqual(clock.due, 720)
+    clock.advance(720)
+    XCTAssertEqual(clock.pattern, Preset.echo.pattern)
+    XCTAssertEqual(clock.due, 1275)
+    player.pause(p)
+    XCTAssertEqual(p.status, .paused)
+    XCTAssertThrowsError(try player.updateLoop(p, pattern: tap))
+    XCTAssertThrowsError(try player.play(tap)) {
+      XCTAssertEqual($0 as? HapticPlayer.Rejection, .busy)
+    }
+    player.setActive(false)
+    player.setActive(true)
+    player.resume(p)
+    XCTAssertEqual(p.status, .inactive)
+    XCTAssertNil(clock.tick)
+    XCTAssertEqual(clock.stops, 1)
+    XCTAssertThrowsError(
+      try player.startLoop(HapticPattern([.pulse(0, intensity: 1, sharpness: 1, widthMs: 1)])))
+  }
+
+  @MainActor func testResumePreservesRemainingCurveSilenceAndCount() async throws {
+    let clock = Clock()
+    let player = HapticPlayer(driver: clock)
+    let sequence = try HapticPattern([
+      .pulse(0, intensity: 1, sharpness: 1),
+      .continuous(50, sharpness: 0.2, points: [.init(0, 0), .init(100, 1, sharpness: 0.8)]),
+      .pulse(240, intensity: 0.7, sharpness: 0.6),
+    ])
+    let p = try player.play(sequence, count: 2, gapMs: 40)
+    let stale = clock.tick
+    clock.advance(100)
+    player.pause(p)
+    clock.advance(900)
+    stale?()
+    player.resume(p)
+    player.resume(p)
+    XCTAssertEqual(p.submissions, 2)
+    let events = try XCTUnwrap(clock.pattern?.events)
+    XCTAssertEqual(events.count, 2)
+    XCTAssertEqual(try events[0].intensity(at: 0), 0.5, accuracy: 1e-9)
+    XCTAssertEqual(try events[0].sharpness(at: 0), 0.5, accuracy: 1e-9)
+    XCTAssertEqual(events[1].startMs, 140)
+    XCTAssertEqual(clock.due, 1200)
+    clock.advance(170)
+    player.pause(p)
+    clock.advance(20)
+    player.resume(p)
+    XCTAssertEqual(p.submissions, 2)
+    XCTAssertEqual(clock.due, 1220)
+    clock.advance(30)
+    XCTAssertEqual(clock.pattern, sequence)
+    clock.advance(260)
+    XCTAssertEqual(p.status, .timelineEnded)
+    XCTAssertEqual(p.submissions, 3)
+  }
+
+  @MainActor func testLateClockAndOneHourOfHighFrequencyTicks() async throws {
+    let clock = Clock()
+    let player = HapticPlayer(driver: clock)
+    let p = try player.startRhythm(.init(intervalMs: 20, intensity: 0.7, sharpness: 0.2))
+    for i in 1...180000 {
+      clock.advance(clock.due - clock.now + i % 4)
+      XCTAssertEqual(p.submissions, i + 1)
+      XCTAssertEqual(clock.due, (i + 1) * 20)
+    }
+    XCTAssertEqual(p.maxLatenessMs, 3)
+    clock.advance(1200)
+    XCTAssertEqual(p.submissions, 180002)
+    XCTAssertEqual(clock.due, clock.now + 20)
+    player.pause(p)
+    clock.advance(5000)
+    player.resume(p)
+    XCTAssertEqual(p.submissions, 180002)
+    XCTAssertEqual(clock.due, clock.now + 20)
+    player.stop(p)
+    XCTAssertNil(clock.tick)
+  }
+
+  @MainActor func testFailureWhilePausingNeverRestarts() async throws {
+    let clock = Clock()
+    let player = HapticPlayer(driver: clock)
+    let p = try player.startLoop(tap)
+    clock.stopError = NSError(domain: "cancel", code: 4)
+    player.pause(p)
+    player.resume(p)
+    XCTAssertEqual((p.failure as NSError?)?.code, 4)
+    XCTAssertEqual(p.status, .failed)
+    XCTAssertNil(player.current)
+    XCTAssertNil(clock.tick)
+  }
 }

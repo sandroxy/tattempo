@@ -65,6 +65,7 @@
     var interruption: ((HapticPlayer.Interruption) -> Void)?
     private var engine: CHHapticEngine?
     private var player: CHHapticPatternPlayer?
+    private var prepared: HapticPattern?
     private var timer: DispatchSourceTimer?
     private var generation = 0
     var now: Int { Int(DispatchTime.now().uptimeNanoseconds / 1_000_000) }
@@ -107,19 +108,28 @@
     }
 
     func submit(_ pattern: HapticPattern) throws {
+      if let player, prepared == pattern {
+        try player.start(atTime: CHHapticTimeImmediate)
+        return
+      }
       let native = try pattern.coreHapticsPattern()
       let next = try runningEngine().makePlayer(with: native)
+      prepared = pattern
       player = next
       try next.start(atTime: CHHapticTimeImmediate)
     }
     func cancel() throws {
-      defer { player = nil }
+      defer {
+        player = nil
+        prepared = nil
+      }
       try player?.stop(atTime: CHHapticTimeImmediate)
     }
     func shutdown() {
       generation += 1
       unschedule()
       player = nil
+      prepared = nil
       engine?.stop(completionHandler: nil)
       engine = nil
     }
