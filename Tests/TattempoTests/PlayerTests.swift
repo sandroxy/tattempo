@@ -6,7 +6,7 @@ import XCTest
   import CoreHaptics
 #endif
 
-@MainActor private final class Clock: HapticDriver {
+@MainActor final class Clock: HapticDriver {
   var available = true
   var interruption: ((HapticPlayer.Interruption) -> Void)?
   var now = 0, due = 0, stops = 0

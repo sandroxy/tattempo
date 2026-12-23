@@ -7,6 +7,7 @@ let package = Package(
     products: [.library(name: "Tattempo", targets: ["Tattempo"])],
     targets: [
         .target(name: "Tattempo"),
-        .testTarget(name: "TattempoTests", dependencies: ["Tattempo"], resources: [.copy("Fixtures")])
+        .target(name: "TattempoBridge", dependencies: ["Tattempo"], path: "bridge/ios"),
+        .testTarget(name: "TattempoTests", dependencies: ["Tattempo", "TattempoBridge"], resources: [.copy("Fixtures")])
     ]
 )
