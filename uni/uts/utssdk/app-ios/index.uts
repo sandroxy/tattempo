@@ -1,0 +1,6 @@
+import { Request, ReplyHandler } from '../interface.uts'
+import { TattempoBinding } from 'TattempoBridge'
+
+export const request: Request = function(input: string, done: ReplyHandler): void {
+  TattempoBinding.shared.request(input, completion = (json: string) => { done(json) })
+}

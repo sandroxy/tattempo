@@ -1,0 +1,2 @@
+export type ReplyHandler = (json:string) => void
+export type Request = (input:string, done:ReplyHandler) => void

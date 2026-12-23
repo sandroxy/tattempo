@@ -1,0 +1,13 @@
+import { Request, ReplyHandler } from '../interface.uts'
+import TattempoBinding from 'com.sandrox.tattempo.bridge.TattempoBinding'
+import Reply from 'com.sandrox.tattempo.bridge.Reply'
+
+class ResultHandler implements Reply {
+  private done : ReplyHandler
+  constructor(done: ReplyHandler) { this.done = done }
+  override complete(json: string): void { this.done(json) }
+}
+
+export const request: Request = function(input: string, done: ReplyHandler): void {
+  TattempoBinding.shared().request(UTSAndroid.getUniActivity(), input, new ResultHandler(done))
+}

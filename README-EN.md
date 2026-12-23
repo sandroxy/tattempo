@@ -13,6 +13,10 @@ Tattempo is a native haptics library for Android and iOS. Compose pulses and con
 
 The [New Architecture module](react-native/README.md) uses an asynchronous TurboModule to access the same native players on React Native 0.81. Requires Android API 26+ or iOS 15.1+. Prepare it from local source. No npm package has been published.
 
+## uni-app
+
+The [local source module](uni/README.md) supports classic uni-app native plugins, classic UTS and uni-app x Vapor bytecode. All three use the same asynchronous client and native players. Build separate iOS frameworks for simulator and device.
+
 ## Composition
 
 A `HapticPattern` contains 1–32 ordered, nonoverlapping events. Use integer milliseconds from 0 to 30000 including any initial delay. Intensity and sharpness are finite values from 0 to 1. Sharpness describes a soft to crisp quality, independent of physical frequency.
