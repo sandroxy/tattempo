@@ -1,0 +1,30 @@
+{
+  "name": "@sandrox/tattempo",
+  "version": "0.1.0-dev",
+  "private": true,
+  "description": "Native Tattempo haptic patterns and live playback for React Native",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sandroxy/tattempo.git"
+  },
+  "main": "index.js",
+  "react-native": "index.js",
+  "types": "index.d.ts",
+  "peerDependencies": {
+    "react": "^19.1.0",
+    "react-native": "0.81.x"
+  },
+  "codegenConfig": {
+    "name": "TattempoSpec",
+    "type": "modules",
+    "jsSrcsDir": "src",
+    "android": {
+      "javaPackageName": "com.sandrox.tattempo.reactnative"
+    },
+    "ios": {
+      "modulesProvider": {
+        "Tattempo": "RNTattempoModule"
+      }
+    }
+  }
+}

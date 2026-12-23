@@ -1,0 +1,19 @@
+apply plugin: 'com.android.library'
+apply plugin: 'com.facebook.react'
+react {
+    libraryName = 'TattempoSpec'
+    codegenJavaPackageName = 'com.sandrox.tattempo.reactnative'
+}
+android {
+    namespace 'com.sandrox.tattempo.reactnative'
+    compileSdk 36
+    defaultConfig { minSdk 26 }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation 'com.facebook.react:react-android'
+    compileOnly files('libs/tattempo.aar')
+}

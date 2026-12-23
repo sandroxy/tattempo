@@ -1,0 +1,5 @@
+{
+  "bridge/js": "shared",
+  "bridge/ios": "ios/Bridge",
+  "bridge/android": "android/src/main/java"
+}

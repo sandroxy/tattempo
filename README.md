@@ -9,6 +9,10 @@ Tattempo 是面向 Android 和 iOS 的原生触觉库。用时间、强度和锐
 - Android 8.0（API 26）以上，JDK 17，Gradle 8.13，compileSdk 36。在宿主的 `settings.gradle` 中用 `includeBuild("相对路径/native/android")` 引入构建，在应用模块依赖 `io.github.sandroxy:tattempo:0.1.0-dev`。库清单声明 `android.permission.VIBRATE`。
 - iOS 15 以上。在 Xcode 添加本地 Swift 包，链接 `Tattempo` 产品。
 
+## React Native
+
+[新架构源码模块](react-native/README.md)面向 React Native 0.81，使用异步 TurboModule 调用相同的原生播放器。Android 最低 API 26，iOS 最低 15.1。当前从本地准备，未发布 npm 包。
+
 ## 编排
 
 `HapticPattern` 包含 1～32 个按开始时间排序、互不重叠的事件。时间单位为整数毫秒，范围 0～30000，包含开始前的留白。强度和锐度是 0～1 的有限数值。锐度从柔和到清脆，不代表频率。
