@@ -8,6 +8,18 @@ final class DocumentTests: XCTestCase {
     return try String(contentsOf: url, encoding: .utf8)
   }
 
+  func testSharedPresetDocuments() throws {
+    let data = Data(try read("presets.json").utf8)
+    let catalog = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    XCTAssertEqual(Set(catalog.keys), Set(Preset.allCases.map(\.rawValue)))
+    for preset in Preset.allCases {
+      let object = try XCTUnwrap(catalog[preset.rawValue])
+      let bytes = try JSONSerialization.data(withJSONObject: object)
+      let expected = try PatternJSON.decode(String(decoding: bytes, as: UTF8.self))
+      XCTAssertEqual(preset.pattern, expected, preset.rawValue)
+    }
+  }
+
   func testPortableDocument() throws {
     let p = try PatternJSON.decode(read("pattern.json"))
     XCTAssertEqual(p.durationMs, 304)

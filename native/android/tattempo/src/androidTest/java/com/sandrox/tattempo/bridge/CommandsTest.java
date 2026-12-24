@@ -5,6 +5,8 @@ import static org.junit.Assert.*;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.sandrox.tattempo.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
 import org.json.*;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -12,15 +14,25 @@ import org.junit.runner.RunWith;
 @RunWith(AndroidJUnit4.class)
 public final class CommandsTest {
     @Test
-    public void validateSessionAndReceipts() {
+    public void validateSessionAndReceipts() throws IOException, JSONException {
         var test = InstrumentationRegistry.getInstrumentation();
+        JSONObject catalog;
+        try (InputStream stream = test.getContext().getAssets().open("presets.json");
+             BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+            catalog = new JSONObject(String.join("\n", reader.lines().toArray(String[] ::new)));
+        }
+        assertEquals(Preset.values().length, catalog.length());
         test.runOnMainSync(() -> {
             Commands c = new Commands(new HapticPlayer(test.getTargetContext()));
             try {
                 JSONObject q = c.execute("open", new JSONObject());
                 assertEquals("stale", c.execute("close", new JSONObject()).getString("code"));
                 for (Preset p : Preset.values()) {
-                    JSONObject result = c.execute("preset", q.put("name", Commands.camel(p)));
+                    String name = Commands.camel(p);
+                    JSONObject result = c.execute("preset", q.put("name", name));
+                    HapticPattern expected = PatternJSON.decode(catalog.getJSONObject(name).toString());
+                    assertEquals(name, PatternJSON.encode(expected), result.getString("document"));
+                    assertEquals(expected.events.size(), result.getInt("eventCount"));
                     assertEquals(p.pattern.durationMs, result.getInt("durationMs"));
                     assertEquals(PatternJSON.encode(p.pattern), result.getString("document"));
                 }

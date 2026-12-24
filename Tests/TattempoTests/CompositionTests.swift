@@ -6,6 +6,15 @@ final class CompositionTests: XCTestCase {
   typealias Event = HapticPattern.Event
   typealias Point = HapticPattern.Point
 
+  func testPresetCommandsAreDistinct() {
+    for (index, a) in Preset.allCases.enumerated() {
+      let plan = HapticPlan(a.pattern)
+      for b in Preset.allCases.dropFirst(index + 1) {
+        XCTAssertFalse(plan.sameCommands(as: HapticPlan(b.pattern)), "\(a) and \(b)")
+      }
+    }
+  }
+
   func testDenseTrainAndScaling() throws {
     let train = try HapticPattern.pulseTrain(
       count: 24, intervalMs: 20, widthMs: 7, intensity: 0.9, sharpness: 0.2)

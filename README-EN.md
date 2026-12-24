@@ -25,7 +25,6 @@ A `HapticPattern` contains 1–32 ordered, nonoverlapping events. Use integer mi
 - A `continuous` event takes 2–16 points relative to its start. Times start at 0 and increase in steps of at least 1 ms. Intensity and sharpness interpolate linearly. An omitted sharpness uses the event default at that point. The last point defines duration. At least one intensity must be positive. The device determines output resolution.
 - `pulseTrain` submits a finite burst with a fixed onset interval. The width must be shorter than the interval to preserve rests.
 - `scaled` takes positive speed and gain factors. Absolute time anchors are divided by speed and rounded to the nearest millisecond, with ties rounded up. Zero widths and collapsed control points throw. Gain multiplies intensity and saturates at 1.
-- `Preset` includes tap, double tap, heartbeat, rise, fall, swell, accelerate and echo. Read the preset’s `pattern` as a starting point for composition.
 
 ```java
 HapticPattern train = HapticPattern.pulseTrain(8, 40, 12, 0.8, 0.5);
@@ -42,6 +41,29 @@ let identical = try plan.sameCommands(as: player.plan(softer))
 ```
 
 Use the player's `plan` to inspect the route and known `losses` before playback. It never starts the actuator and throws on unsupported hardware. When two plans generate the same commands on the same device, consider alternatives with different timing. Different commands cannot establish human distinguishability.
+
+## Presets
+
+Start with `Preset.BOUNCE.pattern` in Java or `Preset.bounce.pattern` in Swift. In RN and uni-app, use `client.call('preset', { name: 'bounce' })` to get the effect document. The table describes the requested timeline. The physical sensation depends on the device.
+
+| Effect | Swift / JS name | Duration (ms) | Structure |
+| --- | --- | ---: | --- |
+| Tap | `tap` | 20 | One short pulse |
+| Double tap | `doubleTap` | 165 | Two pulses starting 145 ms apart |
+| Heartbeat | `heartbeat` | 940 | Two pairs of strong and soft pulses |
+| Rise | `rise` | 500 | Peaks at 460 ms |
+| Fall | `fall` | 500 | Peaks at 40 ms and fades |
+| Swell | `swell` | 700 | Peaks halfway through |
+| Accelerate | `accelerate` | 880 | Five increasingly frequent and stronger pulses |
+| Echo | `echo` | 535 | A sustained event followed by two fading pulses |
+| Bounce | `bounce` | 860 | Six increasingly frequent and softer impacts |
+| Charge | `charge` | 560 | A buildup, a 110 ms rest and a final tap |
+| Decelerate | `decelerate` | 880 | Five equally strong pulses spaced progressively farther apart |
+| Accent | `accent` | 540 | Two short taps followed by a 260 ms hold |
+| Flutter | `flutter` | 300 | Seven 12 ms pulses starting 48 ms apart |
+| Sustain | `sustain` | 500 | A plateau with a 20 ms ramp at each end |
+
+Each value in the [preset catalog](Tests/TattempoTests/Fixtures/presets.json) is a standalone effect document. On/off waveforms turn sustain, rise and fall into identical commands. Choose effects with distinct rests or durations when timing needs to carry information.
 
 ## Effect documents
 

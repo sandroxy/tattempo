@@ -38,6 +38,7 @@ final class PatternTests: XCTestCase {
   }
   func testCatalog() {
     XCTAssertEqual(
-      Preset.allCases.map { $0.pattern.durationMs }, [20, 165, 940, 500, 500, 700, 880, 535])
+      Preset.allCases.map { $0.pattern.durationMs },
+      [20, 165, 940, 500, 500, 700, 880, 535, 860, 560, 880, 540, 300, 500])
   }
 }

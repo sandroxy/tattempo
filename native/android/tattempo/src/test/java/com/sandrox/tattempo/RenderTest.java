@@ -27,6 +27,32 @@ public class RenderTest {
             () -> select(Preset.TAP.pattern, new Capabilities(false, false, null, null, null)));
     }
     @Test
+    public void catalogPreservesRestsOnBinaryActuators() {
+        Capabilities binary = new Capabilities(true, false, null, null, null);
+        HapticPlan charge = new HapticPlan(Preset.CHARGE.pattern, binary);
+        assertArrayEquals(new long[] {430, 110, 20}, charge.wave.timings());
+        assertArrayEquals(new int[] {-1, 0, -1}, charge.wave.amplitudes());
+        assertArrayEquals(new long[] {20, 105, 20, 135, 260},
+            new HapticPlan(Preset.ACCENT.pattern, binary).wave.timings());
+        assertFalse(new HapticPlan(Preset.BOUNCE.pattern, binary)
+                        .sameCommandsAs(new HapticPlan(Preset.ACCELERATE.pattern, binary)));
+        assertEquals(13, new HapticPlan(Preset.FLUTTER.pattern, binary).wave.timings().length);
+        // Without amplitude control a plateau and a ramp of the same length collapse to one buzz.
+        HapticPlan sustain = new HapticPlan(Preset.SUSTAIN.pattern, binary);
+        assertTrue(sustain.losses.contains(HapticPlan.Loss.INTENSITY_BINARY));
+        assertTrue(sustain.sameCommandsAs(new HapticPlan(Preset.RISE.pattern, binary)));
+        assertTrue(sustain.sameCommandsAs(new HapticPlan(Preset.FALL.pattern, binary)));
+    }
+    @Test
+    public void amplitudeKeepsPresetCommandsDistinct() {
+        Capabilities amplitude = new Capabilities(true, true, null, null, null);
+        for (Preset a : Preset.values())
+            for (Preset b : Preset.values())
+                if (a.ordinal() < b.ordinal())
+                    assertFalse(a + " and " + b, new HapticPlan(a.pattern, amplitude)
+                        .sameCommandsAs(new HapticPlan(b.pattern, amplitude)));
+    }
+    @Test
     public void sampledWaveformsRespectSilenceAndTime() {
         HapticPattern p = new HapticPattern(pulse(17, .5, 1),
             continuous(67, 0, new Point(0, 0), new Point(20, 1), new Point(40, 0), new Point(61, 0)));

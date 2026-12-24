@@ -40,7 +40,7 @@ public class PatternTest {
     }
     @Test
     public void catalog() {
-        assertArrayEquals(new int[] {20, 165, 940, 500, 500, 700, 880, 535},
+        assertArrayEquals(new int[] {20, 165, 940, 500, 500, 700, 880, 535, 860, 560, 880, 540, 300, 500},
             java.util.Arrays.stream(Preset.values()).mapToInt(p -> p.pattern.durationMs).toArray());
     }
 }

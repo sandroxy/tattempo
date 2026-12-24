@@ -1,0 +1,72 @@
+{
+  "tap": {"version": 1, "events": [
+    {"startMs": 0, "widthMs": 20, "intensity": 0.8, "sharpness": 0.85}
+  ]},
+  "doubleTap": {"version": 1, "events": [
+    {"startMs": 0, "widthMs": 20, "intensity": 0.8, "sharpness": 0.85},
+    {"startMs": 145, "widthMs": 20, "intensity": 0.8, "sharpness": 0.85}
+  ]},
+  "heartbeat": {"version": 1, "events": [
+    {"startMs": 0, "widthMs": 20, "intensity": 1, "sharpness": 0.25},
+    {"startMs": 160, "widthMs": 20, "intensity": 0.55, "sharpness": 0.25},
+    {"startMs": 760, "widthMs": 20, "intensity": 1, "sharpness": 0.25},
+    {"startMs": 920, "widthMs": 20, "intensity": 0.55, "sharpness": 0.25}
+  ]},
+  "rise": {"version": 1, "events": [
+    {"startMs": 0, "sharpness": 0.55, "points": [[0, 0], [460, 1], [500, 0]]}
+  ]},
+  "fall": {"version": 1, "events": [
+    {"startMs": 0, "sharpness": 0.55, "points": [[0, 0], [40, 1], [500, 0]]}
+  ]},
+  "swell": {"version": 1, "events": [
+    {"startMs": 0, "sharpness": 0.3, "points": [[0, 0], [350, 0.95], [700, 0]]}
+  ]},
+  "accelerate": {"version": 1, "events": [
+    {"startMs": 0, "widthMs": 20, "intensity": 0.5, "sharpness": 0.55},
+    {"startMs": 360, "widthMs": 20, "intensity": 0.6, "sharpness": 0.6},
+    {"startMs": 600, "widthMs": 20, "intensity": 0.7, "sharpness": 0.7},
+    {"startMs": 760, "widthMs": 20, "intensity": 0.8, "sharpness": 0.8},
+    {"startMs": 860, "widthMs": 20, "intensity": 1, "sharpness": 0.9}
+  ]},
+  "echo": {"version": 1, "events": [
+    {"startMs": 0, "sharpness": 0.4, "points": [[0, 0], [40, 0.95], [230, 0]]},
+    {"startMs": 355, "widthMs": 20, "intensity": 0.75, "sharpness": 0.8},
+    {"startMs": 515, "widthMs": 20, "intensity": 0.35, "sharpness": 0.6}
+  ]},
+  "bounce": {"version": 1, "events": [
+    {"startMs": 0, "widthMs": 20, "intensity": 1, "sharpness": 0.38},
+    {"startMs": 300, "widthMs": 20, "intensity": 0.83, "sharpness": 0.38},
+    {"startMs": 510, "widthMs": 20, "intensity": 0.68, "sharpness": 0.38},
+    {"startMs": 660, "widthMs": 20, "intensity": 0.54, "sharpness": 0.38},
+    {"startMs": 765, "widthMs": 20, "intensity": 0.41, "sharpness": 0.38},
+    {"startMs": 840, "widthMs": 20, "intensity": 0.3, "sharpness": 0.38}
+  ]},
+  "charge": {"version": 1, "events": [
+    {"startMs": 0, "sharpness": 0.3, "points": [[0, 0], [400, 0.82], [430, 0]]},
+    {"startMs": 540, "widthMs": 20, "intensity": 1, "sharpness": 0.95}
+  ]},
+  "decelerate": {"version": 1, "events": [
+    {"startMs": 0, "widthMs": 20, "intensity": 0.8, "sharpness": 0.6},
+    {"startMs": 100, "widthMs": 20, "intensity": 0.8, "sharpness": 0.6},
+    {"startMs": 260, "widthMs": 20, "intensity": 0.8, "sharpness": 0.6},
+    {"startMs": 500, "widthMs": 20, "intensity": 0.8, "sharpness": 0.6},
+    {"startMs": 860, "widthMs": 20, "intensity": 0.8, "sharpness": 0.6}
+  ]},
+  "accent": {"version": 1, "events": [
+    {"startMs": 0, "widthMs": 20, "intensity": 0.65, "sharpness": 0.8},
+    {"startMs": 125, "widthMs": 20, "intensity": 0.65, "sharpness": 0.8},
+    {"startMs": 280, "sharpness": 0.45, "points": [[0, 0], [20, 0.9], [240, 0.9], [260, 0]]}
+  ]},
+  "flutter": {"version": 1, "events": [
+    {"startMs": 0, "widthMs": 12, "intensity": 0.62, "sharpness": 0.6},
+    {"startMs": 48, "widthMs": 12, "intensity": 0.62, "sharpness": 0.6},
+    {"startMs": 96, "widthMs": 12, "intensity": 0.62, "sharpness": 0.6},
+    {"startMs": 144, "widthMs": 12, "intensity": 0.62, "sharpness": 0.6},
+    {"startMs": 192, "widthMs": 12, "intensity": 0.62, "sharpness": 0.6},
+    {"startMs": 240, "widthMs": 12, "intensity": 0.62, "sharpness": 0.6},
+    {"startMs": 288, "widthMs": 12, "intensity": 0.62, "sharpness": 0.6}
+  ]},
+  "sustain": {"version": 1, "events": [
+    {"startMs": 0, "sharpness": 0.55, "points": [[0, 0], [20, 0.72], [480, 0.72], [500, 0]]}
+  ]}
+}

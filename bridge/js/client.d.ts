@@ -1,4 +1,6 @@
-export type Preset = 'tap' | 'doubleTap' | 'heartbeat' | 'rise' | 'fall' | 'swell' | 'accelerate' | 'echo'
+export type Preset =
+  | 'tap' | 'doubleTap' | 'heartbeat' | 'rise' | 'fall' | 'swell' | 'accelerate' | 'echo'
+  | 'bounce' | 'charge' | 'decelerate' | 'accent' | 'flutter' | 'sustain'
 export type Priority = 'normal' | 'important'
 export type Rhythm = { intervalMs: number; intensity: number; sharpness: number; widthMs?: number }
 export type Event = { startMs: number; sharpness: number } & (
